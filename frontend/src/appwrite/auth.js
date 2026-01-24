@@ -1,69 +1,66 @@
-import conf from "../conf/conf";
-import { Client, Account, ID} from "appwrite";
+import axios from 'axios';
 
-// authentication file
+// Create a configured axios instance
+const api = axios.create({
+    baseURL: import.meta.env.VITE_BACKEND_URL, 
+    withCredentials: true // IMPORTANT: This allows cookies (your token) to be sent/received
+});
 
-// using class for better practices
 export class AuthService {
-    client = new Client();
-    account;
-
-    constructor(){
-        this.client
-        .setEndpoint(conf.appwriteUrl)
-        .setProject(conf.appwriteProjectId);
-
-        this.account = new Account(this.client);
-
-    }
-
-    // a method to use all appwrite within this wrapper
-
-    async createAccount({email, password, name}) {
+    
+    // 1. Create Account (Signup)
+    async createAccount({ email, password, name }) {
         try {
-            const userAccount = await this.account.create(ID.unique(),email, password, name);
-            if(userAccount){
-                // call another method
-                return this.login({email,password});
-            }
-            else{
-                return userAccount;
+            const response = await api.post('/auth/signup', { name, email, password });
+            if (response.data.success) {
+                // If signup is successful, we can automatically login or return user
+                return this.login({ email, password });
             }
         } catch (error) {
-            console.log("Appwrite service :: createAccount :: error", error);
+            console.log("AuthService :: createAccount :: error", error.response?.data || error);
+            throw error; // Throw so the UI can show the error message
+        }
+    }
+
+    // 2. Login
+    async login({ email, password }) {
+        try {
+            const response = await api.post('/auth/login', { email, password });
+            if (response.data.success) {
+                return response.data.userData;
+            }
+        } catch (error) {
+            console.log("AuthService :: login :: error", error.response?.data || error);
             throw error;
         }
     }
 
-    async login( {email,password}){
+    // 3. Get Current User (Load user on refresh)
+    async getCurrentUser() {
         try {
-           return await this.account.createEmailPasswordSession(email,password);
+            const response = await api.get('/auth/me');
+            if (response.data.success) {
+                // Transform MongoDB _id to $id if your components expect $id
+                const user = response.data.user;
+                return { ...user, $id: user._id }; 
+            }
         } catch (error) {
-            console.log("Appwrite service :: login :: error", error);
-            throw error;
+            // It's normal to fail here if not logged in, so just return null
+            console.log("AuthService :: getCurrentUser :: User is not logged in");
         }
+        return null;
     }
 
-    async getCurrentUser(){
+    // 4. Logout
+    async logout() {
         try {
-            return await this.account.get();
+            await api.post('/auth/logout');
         } catch (error) {
-            console.log("Appwrite service :: getCurrentUser :: error", error);
-            throw error;
-        }
-
-    }
-
-    async logout(){
-        try {
-            await this.account.deleteSessions();
-        } catch (error) {
-            console.log("Appwrite service :: logout :: error", error);
-            throw error;
+            console.log("AuthService :: logout :: error", error);
         }
     }
 }
+
 const authService = new AuthService();
 
-// exporting object instead of class ,so now all methods are accessible using a dot operator 
 export default authService;

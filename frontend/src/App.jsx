@@ -9,7 +9,7 @@ import Footer from './components/Footer/Footer';
 import { Outlet } from 'react-router-dom';
 
 function App() {
-  console.log(import.meta.env.VITE_APPWRITE_URL)
+  // console.log(import.meta.env.VITE_APPWRITE_URL)
 
   // loader
   const [loading,setLoading] = useState(true)
