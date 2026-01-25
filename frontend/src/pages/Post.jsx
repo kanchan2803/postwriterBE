@@ -12,7 +12,7 @@ export default function Post() {
 
     const userData = useSelector((state) => state.auth.userData);
 
-    const isAuthor = post && userData ? post.userId === userData.$id : false;
+    const isAuthor = post && userData ? post.userId === userData._id : false;
 
     useEffect(() => {
         if (slug) {
@@ -24,7 +24,7 @@ export default function Post() {
     }, [slug, navigate]);
 
     const deletePost = () => {
-        appwriteService.deletePost(post.$id).then((status) => {
+        appwriteService.deletePost(post.slug).then((status) => {
             if (status) {
                 appwriteService.deleteFile(post.featuredImage);
                 navigate("/");
@@ -61,7 +61,7 @@ export default function Post() {
                 
                     {isAuthor && (
                         <>
-                            <Link to={`/edit-post/${post.$id}`}>
+                            <Link to={`/edit-post/${post.slug}`}>
                                 <Button bgColor="bg-teal-500 hover:bg-teal-600 " >
                                     Edit
                                 </Button>

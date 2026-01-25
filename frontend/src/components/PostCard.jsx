@@ -3,10 +3,10 @@ import React from 'react'
 import appwriteService from "../appwrite/config"
 import {Link} from 'react-router-dom'
 
-function PostCard({$id, title, featuredImage}) {
+function PostCard({$id, title, featuredImage , slug}) {
     
   return (
-    <Link to={`/post/${$id}`}>
+    <Link to={`/post/${slug}`}>
         <div className='w-full bg-gray-100 rounded-xl p-4 shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 transform'>
             <div className='relative h-48'>
                 {/* passing id to get preview of image */}

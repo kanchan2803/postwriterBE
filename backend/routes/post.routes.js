@@ -16,7 +16,7 @@ const router = express.Router();
 
 // -- Post Routes --
 router.post('/', ensureAuthenticated, createPost);
-router.get('/posts', getPosts);
+router.get('/', getPosts);
 router.get('/:slug', getPost);
 router.put('/:slug', ensureAuthenticated, updatePost);
 router.delete('/:slug', ensureAuthenticated, deletePost);

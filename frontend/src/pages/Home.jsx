@@ -68,7 +68,7 @@ function Home() {
                     <div className='flex flex-wrap -mx-4'>
                         {posts.map((post, index) => (
                             <motion.div 
-                                key={post.$id} 
+                                key={post._id} 
                                 className='w-full sm:w-1/2 lg:w-1/3 p-4'
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}

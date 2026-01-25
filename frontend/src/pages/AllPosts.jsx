@@ -19,7 +19,7 @@ export default function AllPosts() {
             <Container>
                 <div className='flex flex-wrap -mx-4'>
                     {posts.map((post) => (
-                        <div key={post.$id} className='w-full sm:w-1/2 lg:w-1/3 p-4'>
+                        <div key={post._id} className='w-full sm:w-1/2 lg:w-1/3 p-4'>
                             <PostCard {...post} />
                         </div>
                     ))}

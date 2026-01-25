@@ -40,9 +40,7 @@ export class AuthService {
         try {
             const response = await api.get('/auth/me');
             if (response.data.success) {
-                // Transform MongoDB _id to $id if your components expect $id
-                const user = response.data.user;
-                return { ...user, $id: user._id }; 
+                return response.data.user; 
             }
         } catch (error) {
             // It's normal to fail here if not logged in, so just return null
