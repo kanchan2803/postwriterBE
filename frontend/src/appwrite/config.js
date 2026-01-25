@@ -1,133 +1,94 @@
-import conf from "../conf/conf";
-import { Client,ID,Databases,Storage,Query } from "appwrite";
+import axios from 'axios';
 
-export class Service{
-    client = new Client();
-    databases;
-    bucket;
+const api = axios.create({
+    baseURL: import.meta.env.VITE_API_BASE_URL,
+    withCredentials: true
+});
 
-    constructor() {
-    
-        this.client
-        .setEndpoint(conf.appwriteUrl)
-        .setProject(conf.appwriteProjectId);
-
-        this.databases = new Databases(this.client);
-        this.bucket = new Storage(this.client);
-    }
-
-    async createPost({title,slug,content,featuredImage,status,userId}){
+export class Service {
+    async createPost({ title, slug, content, featuredImage, status, userId }) {
         try {
-            return await this.databases.createDocument(
-                conf.appwriteDatabaseId, 
-                conf.appwriteCollectionId,
-                slug,{
-                    title,
-                    content,
-                    featuredImage,
-                    status,
-                    userId,
-            })
+            const response = await api.post('/posts', {
+                title, slug, content, featuredImage, status, userId
+            });
+            return response.data;
         } catch (error) {
-            console.log("Appwrite service :: createPost :: error",error);
-            throw error;
-        }
-    }
-    
-    async updatePost(slug, {title, content, featuredImage, status} ){
-
-        try {
-            return await this.databases.updateDocument(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                slug,
-                {
-                title,content,featuredImage,status,
-            })
-        } catch (error) {
-            console.log("Appwrite service :: updatePost :: error",error);
+            console.log("Service :: createPost :: error", error);
         }
     }
 
-    async deletePost(slug){
+    async updatePost(slug, { title, content, featuredImage, status }) {
         try {
-            await this.databases.deleteDocument(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                slug)
-            return true
+            const response = await api.put(`/posts/${slug}`, {
+                title, content, featuredImage, status
+            });
+            return response.data;
         } catch (error) {
-            console.log("Appwrite service :: deletePost :: error",error);
-            return false
+            console.log("Service :: updatePost :: error", error);
         }
     }
 
-    // fnxnx to get single post
-    async getPost(slug){
+    async deletePost(slug) {
         try {
-            return await this.databases.getDocument(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                slug
-            )
+            await api.delete(`/posts/${slug}`);
+            return true;
         } catch (error) {
-            console.log("Appwrite service :: deletePost :: error",error);
-            return false
-        }
-    }
-
-    // to get all posts that are active
-    async getPosts(queries = [Query.equal("status", "active")]){
-        try {
-            return await this.databases.listDocuments(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                queries,
-            )
-        } catch (error) {
-            console.log("Appwrite service :: getPosts :: error",error);
+            console.log("Service :: deletePost :: error", error);
             return false;
         }
-        
     }
 
-    // fie upload service
-
-    async uploadFile(file){
+    async getPost(slug) {
         try {
-            return await this.bucket.createFile(
-                conf.appwriteBucketId,
-                ID.unique(),
-                file,
-            )
-             
+            const response = await api.get(`/posts/${slug}`);
+            return response.data;
         } catch (error) {
-            console.log("Appwrite service :: uploadFile :: error",error);
-            return false
+            console.log("Service :: getPost :: error", error);
+            return false;
         }
     }
 
-    async deleteFile(fileId){
+    async getPosts() {
         try {
-            await this.bucket.deleteFile(
-                conf.appwriteBucketId,
-                fileId
-            )
-            return true
+            const response = await api.get('/posts');
+            return response.data; // Backend returns { documents: [...] }
         } catch (error) {
-            console.log("Appwrite service :: deleteFile :: error",error);
-            return false
+            console.log("Service :: getPosts :: error", error);
+            return false;
         }
-
     }
 
-    getFilePreview(fileId){
-        return this.bucket.getFilePreview(
-            conf.appwriteBucketId,
-            fileId
-        )
+    async uploadFile(file) {
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await api.post('/posts/upload', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            return response.data; // Backend returns { $id: 'filename' }
+        } catch (error) {
+            console.log("Service :: uploadFile :: error", error);
+            return false;
+        }
+    }
+
+    async deleteFile(fileId) {
+        try {
+            await api.delete(`/posts/file/${fileId}`);
+            return true;
+        } catch (error) {
+            console.log("Service :: deleteFile :: error", error);
+            return false;
+        }
+    }
+
+    getFilePreview(fileId) {
+        if (!fileId) return "";
+        // Returns the static URL from backend
+        return `http://localhost:5000/uploads/${fileId}`;
     }
 }
 
-const service = new Service()
-export default service
+const service = new Service();
+export default service;

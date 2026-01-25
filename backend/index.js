@@ -4,6 +4,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import connectDB from './database/db.js';
 import authRoutes from './routes/auth.routes.js';
+import postRoutes from './routes/post.routes.js';
 import cookieParser from 'cookie-parser';
 
 dotenv.config();
@@ -20,6 +21,7 @@ app.use(cors({
 }));
 
 app.use("/auth", authRoutes);
+app.use("/posts",postRoutes)
 
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 
