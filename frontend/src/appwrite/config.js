@@ -63,7 +63,7 @@ export class Service {
             const formData = new FormData();
             formData.append('file', file);
 
-            const response = await api.post('/posts/upload', formData, {
+            const response = await api.post('/posts/uploads', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
             return response.data; // Backend returns { $id: 'filename' }
@@ -85,8 +85,8 @@ export class Service {
 
     getFilePreview(fileId) {
         if (!fileId) return "";
-        // Returns the static URL from backend
-        return `http://localhost:5000/uploads/${fileId}`;
+        const backendUrl = import.meta.env.VITE_BACKEND_URL
+        return `${backendUrl}/uploads/${fileId}`;
     }
 }
 
