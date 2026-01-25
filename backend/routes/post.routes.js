@@ -7,7 +7,7 @@ import {
     deletePost, 
     uploadFile, 
     deleteFile 
-} from '../controllers/post.controller.js';
+} from '../controller/post.controller.js';
 import upload from '../middleware/upload.middleware.js';
 // We use ensureAuthenticated to protect writes, but reads can be public
 import { ensureAuthenticated } from '../middleware/auth.middleware.js'; 
