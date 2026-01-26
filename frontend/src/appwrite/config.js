@@ -75,7 +75,8 @@ export class Service {
 
     async deleteFile(fileId) {
         try {
-            await api.delete(`/posts/file/${fileId}`);
+            const encodedId = encodeURIComponent(fileId);
+            await api.delete(`/posts/file?id=${encodedId}`);
             return true;
         } catch (error) {
             console.log("Service :: deleteFile :: error", error);

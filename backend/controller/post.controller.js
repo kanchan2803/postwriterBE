@@ -49,11 +49,19 @@ export const getPost = async (req, res) => {
 export const updatePost = async (req, res) => {
     try {
         const { slug } = req.params;
-        // { new: true } returns the updated document
-        const post = await Post.findOneAndUpdate({ slug }, req.body, { new: true }); 
-        
-        if (!post) return res.status(404).json({ message: "Post not found" });
-        res.status(200).json(post);
+        // 1. Find the existing post first
+        const oldPost = await Post.findOne({ slug });
+        if (!oldPost) return res.status(404).json({ message: "Post not found" });
+
+        // 2. Check if a new image is being uploaded
+        // (If req.body.featuredImage is different from oldPost.featuredImage)
+        if (req.body.featuredImage && req.body.featuredImage !== oldPost.featuredImage) {
+            // Delete the OLD image from Cloudinary
+            await cloudinary.uploader.destroy(oldPost.featuredImage);
+        }
+
+        // 3. Update the database
+        const post = await Post.findOneAndUpdate({ slug }, req.body, { new: true });
     } catch (error) {
         res.status(500).json({ message: "Failed to update post", error });
     }
@@ -63,10 +71,20 @@ export const updatePost = async (req, res) => {
 export const deletePost = async (req, res) => {
     try {
         const { slug } = req.params;
-        const post = await Post.findOneAndDelete({ slug });
-        if (!post) return res.status(404).json({ message: "Post not found" });
         
-        res.status(200).json({ message: "Post deleted successfully" });
+        // 1. Find the post to get the image ID
+        const post = await Post.findOne({ slug });
+        if (!post) return res.status(404).json({ message: "Post not found" });
+
+        // 2. Delete image from Cloudinary
+        if (post.featuredImage) {
+            await cloudinary.uploader.destroy(post.featuredImage);
+        }
+
+        // 3. Delete post from MongoDB
+        await Post.findOneAndDelete({ slug });
+        
+        res.status(200).json({ message: "Post and image deleted successfully" });
     } catch (error) {
         res.status(500).json({ message: "Failed to delete post", error });
     }
@@ -77,21 +95,21 @@ export const deletePost = async (req, res) => {
 // 6. Upload File
 export const uploadFile = (req, res) => {
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
-    // Return the filename as the "ID"
+    // Returns the Cloudinary Public ID (e.g., "blog-app/file_name")
     res.status(200).json({ _id: req.file.filename });
 };
 
 // 7. Delete File
 export const deleteFile = async (req, res) => {
     try {
-        const { id } = req.params; // id is the cloudinary public_id
-        const result = await cloudinary.uploader.destroy(id);
+        // Read from Query Param instead of URL param to handle slashes safeley
+        // URL will look like: /posts/file?id=blog-app/xyz
+        const { id } = req.query; 
         
-        if (result.result === 'ok') {
-            res.status(200).json({ message: "File deleted" });
-        } else {
-            res.status(404).json({ message: "File not found or error deleting" });
-        }
+        if (!id) return res.status(400).json({ message: "File ID required" });
+
+        const result = await cloudinary.uploader.destroy(id);
+        res.status(200).json({ message: "File deleted" });
     } catch (error) {
         res.status(500).json({ message: "Delete file error", error });
     }

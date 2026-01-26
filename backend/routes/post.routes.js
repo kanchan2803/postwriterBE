@@ -24,6 +24,6 @@ router.delete('/:slug', ensureAuthenticated, deletePost);
 // -- File Routes --
 // "file" matches the name attribute in the form data
 router.post('/uploads', ensureAuthenticated, upload.single('file'), uploadFile);
-router.delete('/file/:id', ensureAuthenticated, deleteFile);
+router.delete('/file', ensureAuthenticated, deleteFile);
 
 export default router;

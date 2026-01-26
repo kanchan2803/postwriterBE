@@ -23,18 +23,14 @@ export default function PostForm({ post }) {
             // upload new img
             const file = data.image[0] ? await appwriteService.uploadFile(data.image[0]) : null;
 
-            // delete prev img 
-            if (file) {
-                appwriteService.deleteFile(post.featuredImage);
-            }
-
-            const dbPost = await appwriteService.updatePost(post.slug, {
+            // 2. Update Post (Backend will delete the old image if we send a new featuredImage)
+            const dbPost = await appwriteService.updatePost(post.slug || post._id, {
                 ...data,
-                featuredImage: file ? file.$id : undefined,
+                featuredImage: file ? file._id : undefined, // If no new file, undefined keeps the old one
             });
 
             if (dbPost) {
-                navigate(`/post/${dbPost.$id}`);
+                navigate(`/post/${dbPost.slug || dbPost._id}`); // Use safe navigation
             }
         } else {
             const file = data.image[0] ? await appwriteService.uploadFile(data.image[0]) : null;
@@ -42,12 +38,12 @@ export default function PostForm({ post }) {
             // const file = await appwriteService.uploadFile(data.image[0]);
 
             if (file) {
-                const fileId = file.$id;
+                const fileId = file._id;
                 data.featuredImage = fileId;
                 const dbPost = await appwriteService.createPost({ ...data, userId: userData.$id });
 
                 if (dbPost) {
-                    navigate(`/post/${dbPost.$id}`);
+                    navigate(`/post/${dbPost._id}`);
                 }
             }
         }
