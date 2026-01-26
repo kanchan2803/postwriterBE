@@ -1,10 +1,5 @@
 import Post from '../models/post.model.js';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { v2 as cloudinary } from 'cloudinary';
 
 // 1. Create Post
 export const createPost = async (req, res) => {
@@ -83,20 +78,19 @@ export const deletePost = async (req, res) => {
 export const uploadFile = (req, res) => {
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
     // Return the filename as the "ID"
-    res.status(200).json({ $id: req.file.filename });
+    res.status(200).json({ _id: req.file.filename });
 };
 
 // 7. Delete File
-export const deleteFile = (req, res) => {
+export const deleteFile = async (req, res) => {
     try {
-        const { id } = req.params; // id is the filename
-        const filePath = path.join(__dirname, '../../uploads', id);
+        const { id } = req.params; // id is the cloudinary public_id
+        const result = await cloudinary.uploader.destroy(id);
         
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
+        if (result.result === 'ok') {
             res.status(200).json({ message: "File deleted" });
         } else {
-            res.status(404).json({ message: "File not found" });
+            res.status(404).json({ message: "File not found or error deleting" });
         }
     } catch (error) {
         res.status(500).json({ message: "Delete file error", error });

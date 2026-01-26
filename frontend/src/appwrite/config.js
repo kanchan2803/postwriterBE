@@ -85,8 +85,9 @@ export class Service {
 
     getFilePreview(fileId) {
         if (!fileId) return "";
-        const backendUrl = import.meta.env.VITE_BACKEND_URL
-        return `${backendUrl}/uploads/${fileId}`;
+        const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+        // Construct Cloudinary URL
+        return `https://res.cloudinary.com/${cloudName}/image/upload/${fileId}`;
     }
 }
 
